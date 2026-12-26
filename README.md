@@ -28,20 +28,6 @@
 
 Не закрывайте вкладку Colab, пока пользуетесь сайтом. Ссылка временная. Предупреждения pip о конфликте версий `pandas` и `numpy` сами по себе не являются ошибкой запуска.
 
-## Запуск на компьютере
-
-Нужен Python 3.12. Команды для Windows:
-
-```
-git clone https://github.com/AizUran12/steamlab.git
-cd steamlab
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-python app.py
-```
-
-Откройте в браузере адрес, который выведет программа (обычно http://127.0.0.1:7860).
 
 ## Основные файлы
 
