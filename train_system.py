@@ -1,7 +1,3 @@
-"""Обучение итоговой системы Steam Finder с нуля (та же конфигурация, что в ноутбуке LR18).
-
-Запуск: python train_system.py  -> создаёт models/steam_system.joblib (~2 минуты).
-"""
 import os
 import joblib
 import numpy as np
@@ -11,8 +7,8 @@ from steam_system import (SEED, MIN_SHARED_TAGS, PAIR_FEATURES, ContentIndex, Se
                           build_pairs, build_relevance, clean_catalog, load_catalog, relevance_matrix)
 
 CSV, OUT = 'steam_search_named.csv', 'models/steam_system.joblib'
-FINAL_POOL, FINAL_DEPTH, THRESHOLD, LAMBDA = 400, 8, 0.22, 0.5   # значения из отчёта
-SEARCH_WEIGHTS = dict(w_char=0.5, w_prior=0.3, mode='bm25')       # «BM25 + char + prior 0.3»
+FINAL_POOL, FINAL_DEPTH, THRESHOLD, LAMBDA = 400, 8, 0.22, 0.5   
+SEARCH_WEIGHTS = dict(w_char=0.5, w_prior=0.3, mode='bm25')       
 N_TRAIN_Q, N_VAL_Q = 1500, 400
 
 
