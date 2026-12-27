@@ -1,4 +1,4 @@
-"""Steam Finder — веб-интерфейс Gradio. Работает в Colab, локально и на Hugging Face Spaces.
+"""Steam Finder — веб-интерфейс Gradio. Работает в Colab на Hugging Face Spaces.
 
 Если models/steam_system.joblib нет или он не читается (другие версии библиотек),
 система заново обучается автоматически (~2 минуты при первом запуске).
