@@ -1,9 +1,3 @@
-"""Steam: рекомендательная система + улучшенный поиск (ядро проекта LR18).
-
-Все обучаемые преобразования (TF-IDF, ранжировщик) обучаются только на
-переданных индексах (train / dev). Теги используются ТОЛЬКО как скрытая
-разметка релевантности и не попадают в признаки моделей.
-"""
 import ast
 import copy
 import html
@@ -17,11 +11,11 @@ from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
 from sklearn.preprocessing import normalize
 
 SEED = 42
-RARE_TAG_SHARE = 0.05      # тег «специфичный», если встречается у <5 % игр
-MIN_SHARED_TAGS = 3        # игры релевантны, если делят >=3 специфичных тегов
-POOL_SIZE = 200            # размер пула кандидатов для ранжировщика
-K = 10                     # длина выдачи для метрик @K
-OWNERS_MID = {             # середины интервалов «примерное число владельцев»
+RARE_TAG_SHARE = 0.05      
+MIN_SHARED_TAGS = 3        
+POOL_SIZE = 200            
+K = 10                     
+OWNERS_MID = {             
     '0 - 0': 0, '0 - 20000': 10_000, '20000 - 50000': 35_000,
     '50000 - 100000': 75_000, '100000 - 200000': 150_000,
     '200000 - 500000': 350_000, '500000 - 1000000': 750_000,
@@ -32,17 +26,15 @@ OWNERS_MID = {             # середины интервалов «приме�
 }
 
 
-# ----------------------------------------------------------------- данные
 def _parse_list(x):
     try:
         return ast.literal_eval(x)
-    except Exception:  # напр. K'iche в списке языков ломает literal_eval
+    except Exception:
         return [p.strip().strip("'") for p in str(x).strip('[]').split(', ') if p.strip()]
 
 
 def load_catalog(path):
     """Читает CSV и исправляет сдвиг заголовков (см. отчёт, раздел EDA).
-
     В файле колонка 'Name' на деле содержит дату выхода, а 'Release date' —
     интервал числа владельцев; настоящих названий игр нет.
     """
@@ -147,7 +139,6 @@ BASE_FEATURES = ['text_sim', 'genre_sim', 'cat_sim', 'lang_sim', 'same_dev', 'pr
 
 
 def pool_for_query(ix, q, pool=POOL_SIZE, w_text=0.5):
-    """Этап 1 (retrieval): top-N по смеси текстового и мета-сходства."""
     t = (ix.T @ ix.T[q].T).toarray().ravel()
     g = (ix.G @ ix.G[q].T).toarray().ravel()
     c = (ix.C @ ix.C[q].T).toarray().ravel()
@@ -171,7 +162,6 @@ def pair_features(ix, q, cand, t, g, c):
 
 
 def relevance_matrix(spec_sets, min_shared=MIN_SHARED_TAGS):
-    """Булева матрица REL[i, j]: игры i и j релевантны, если делят >= min_shared специфичных тегов."""
     vocab = {t: k for k, t in enumerate(sorted(set().union(*spec_sets)))}
     rows = [i for i, s in enumerate(spec_sets) for _ in s]
     cols = [vocab[t] for s in spec_sets for t in s]
@@ -182,7 +172,6 @@ def relevance_matrix(spec_sets, min_shared=MIN_SHARED_TAGS):
 
 
 def build_pairs(ix, queries, REL, pool=POOL_SIZE):
-    """Матрица пар (запрос, кандидат) + метка релевантности + id запроса/кандидата."""
     X, Y, Q, C = [], [], [], []
     for q in queries:
         cand, t, g, c = pool_for_query(ix, q, pool)
@@ -200,7 +189,6 @@ def dcg(rels):
 
 
 def rank_metrics(ranked_rel, n_rel_total, k=K):
-    """ranked_rel — 0/1 метки выдачи по убыванию скора; n_rel_total — всего релевантных в каталоге."""
     top = np.asarray(ranked_rel[:k])
     hits = top.sum()
     ideal = dcg(np.ones(min(k, n_rel_total)))
@@ -209,10 +197,6 @@ def rank_metrics(ranked_rel, n_rel_total, k=K):
 
 
 def evaluate_scores(Q, C, Y, scores, n_rel, k=K, return_per_query=False):
-    """Усредняет метрики по запросам. Пары каждого запроса идут подряд и имеют одинаковый размер пула.
-
-    n_rel: dict q -> число релевантных в каталоге.
-    """
     Q, C, Y, S = map(np.asarray, (Q, C, Y, scores))
     qs = Q[np.r_[0, np.flatnonzero(Q[1:] != Q[:-1]) + 1]]
     nq = len(qs)
@@ -342,7 +326,7 @@ def add_typo(text, rng):
     s = words[w]
     if len(s) > 4:
         p = int(rng.integers(1, len(s) - 2))
-        s = s[:p] + s[p + 1] + s[p] + s[p + 2:]  # перестановка соседних букв
+        s = s[:p] + s[p + 1] + s[p] + s[p + 2:] 
     words[w] = s
     return ' '.join(words)
 
@@ -377,7 +361,7 @@ class SteamSystem:
     """Законченная система: поиск + рекомендации «похожие игры» + объяснения + валидация ввода."""
 
     MAX_QUERY_LEN = 300
-    MIN_ITEMS = 3          # минимум рекомендаций в выдаче (недостающие помечаются low_confidence)
+    MIN_ITEMS = 3        
 
     def __init__(self, df, ix, ranker, search, thr=0.0, lam=0.0, feats=PAIR_FEATURES):
         keep = ['game_id', 'title', 'developer', 'about', 'Price', 'positive_ratio', 'popularity_log',
